@@ -70,6 +70,10 @@ class AutostartTest(unittest.TestCase):
             self.assertEqual(self.registry.values[app.RUN_NAME],
                              '"C:\\My Files\\Tracker.exe" --minimized')
             self.assertTrue(app.autostart_enabled())
+            with patch.object(self.registry, "SetValueEx", return_value=None):
+                self.registry.values[app.RUN_NAME] = "not the saved command"
+                with self.assertRaisesRegex(OSError, "did not save"):
+                    app.set_autostart(True)
         with patch.object(app.sys, "frozen", True, create=True), \
              patch.object(app.sys, "executable", r"D:\Tracker.exe"):
             self.assertFalse(app.autostart_enabled())

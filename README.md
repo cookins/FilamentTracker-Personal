@@ -2,7 +2,7 @@
 
 <img src="brand/benchy-navy-tile.png" width="96" alt="Filament Tracker">
 
-# Filament Tracker
+# Filament Tracker Personal — Modified by Amessia
 
 **Keep track of your 3D printing filament: how much is left on each spool, what
 you have in stock, and where every gram went.**
@@ -545,7 +545,7 @@ to, without restarting. Dark is the default.
 
 ```bash
 git clone https://github.com/cookins/FilamentTracker-Personal.git
-cd FilamentTracker
+cd FilamentTracker-Personal
 py -m pip install -r requirements.txt
 py app.py
 ```
@@ -564,10 +564,10 @@ Leaves `dist/Filament Tracker Personal.exe` with the icon from `brand/`.
 
 ### Windows tray and startup (personal fork)
 
-In Settings → Preferences, enable **Close to tray** (on by default) to make
-the X hide the app. Use the tray icon's **Open** and **Exit** menu items to
-restore the window and quit. **Start with Windows** is off by default; enabling
-it creates a per-user Windows Run entry that starts the app hidden in the tray.
+The X always hides the app in the tray. Use the tray icon's **Open** and **Exit**
+menu items to restore the window and quit. **Start with Windows** is off by
+default; enabling it creates and verifies a per-user Windows Run entry that
+starts the app hidden in the tray on sign-in.
 No administrator access is required. Disable the option before deleting or
 moving the executable, then enable it again at the new location.
 

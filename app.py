@@ -53,6 +53,8 @@ def set_autostart(enabled):
         with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, RUN_KEY, 0,
                                 winreg.KEY_SET_VALUE) as key:
             winreg.SetValueEx(key, RUN_NAME, 0, winreg.REG_SZ, startup_command())
+        if not autostart_enabled():
+            raise OSError("Windows did not save the startup entry")
     else:
         try:
             with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0,
@@ -694,7 +696,7 @@ def main():
         return
     api = Api()
     window = webview.create_window(
-        "Filament Tracker",
+        "Filament Tracker Personal — Modified by Amessia",
         os.path.join(WEB_DIR, "index.html"),
         js_api=api,
         width=1360,
@@ -721,7 +723,7 @@ def main():
             window.destroy()
 
         def on_closing():
-            if not quitting and api._store.get_settings().get("close_to_tray", "1") != "0":
+            if not quitting:
                 # The native close event is still in progress; hide after cancelling it.
                 worker = threading.Thread(target=window.hide, daemon=True)
                 worker.start()
@@ -735,7 +737,9 @@ def main():
                 pystray.MenuItem("Exit", quit_app),
             ),
         )
-        tray.run_detached()
+        # On Windows pystray supports its own event loop on a worker thread.
+        # This keeps the icon independent of pywebview's GUI event loop.
+        threading.Thread(target=tray.run, daemon=True).start()
     debug = "--debug" in sys.argv
     icon = os.path.join(WEB_DIR, "icon.ico")
     try:
