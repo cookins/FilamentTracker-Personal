@@ -7,6 +7,7 @@ import sqlite3
 import subprocess
 import sys
 import threading
+from contextlib import closing
 from urllib.request import Request, urlopen
 
 from core import DATA_DIR
@@ -110,8 +111,8 @@ def check_in_background(api):
                     staged = stage(*release)
                     folder = os.path.join(DATA_DIR, "backups")
                     os.makedirs(folder, exist_ok=True)
-                    with sqlite3.connect(api._store.path) as source, \
-                         sqlite3.connect(os.path.join(folder, "before-update.db")) as dest:
+                    with closing(sqlite3.connect(api._store.path)) as source, \
+                         closing(sqlite3.connect(os.path.join(folder, "before-update.db"))) as dest:
                         source.backup(dest)
                     if replace_on_exit(staged) and api._quit_for_update:
                         api._quit_for_update()

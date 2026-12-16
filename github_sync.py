@@ -11,6 +11,7 @@ import os
 import sqlite3
 import threading
 import time
+from contextlib import closing
 from datetime import datetime
 from urllib.error import HTTPError
 from urllib.parse import quote
@@ -85,7 +86,7 @@ def install_snapshot(data, expected_digest, path=DB_PATH):
         os.makedirs(backup_dir, exist_ok=True)
         backup_path = os.path.join(backup_dir, "before-sync-" +
                                    datetime.now().strftime("%Y%m%d-%H%M%S-%f") + ".db")
-        with sqlite3.connect(backup_path) as destination:
+        with closing(sqlite3.connect(backup_path)) as destination:
             db.backup(destination)
         db.execute("PRAGMA foreign_keys = OFF")
         db.execute("BEGIN IMMEDIATE")

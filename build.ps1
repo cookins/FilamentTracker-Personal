@@ -36,7 +36,7 @@ if (Test-Path $Exe) {
     }
 }
 
-py -m PyInstaller --noconfirm --clean --onefile --windowed `
+python -m PyInstaller --noconfirm --clean --onefile --windowed `
     --name "Filament Tracker Personal" `
     --icon "brand\icon-navy-tile.ico" `
     --add-data "web;web" `
