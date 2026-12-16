@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Filament Tracker Personal</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><strong>Filament Tracker</strong><button id="refresh" aria-label="Refresh">↻</button></header>
+<main>
+  <section id="setup" hidden>
+    <h1>Private GitHub sync</h1>
+    <p>Enter the private repository, its data branch, and a fine-grained token with Contents read and write access. The token stays encrypted on this phone.</p>
+    <label>Repository (owner/name)<input id="repo" autocomplete="off" spellcheck="false"></label>
+    <label>Branch<input id="branch" value="filament-tracker-data" autocomplete="off" spellcheck="false"></label>
+    <label>GitHub token<input id="token" type="password" autocomplete="off"></label>
+    <button id="connect" class="primary">Connect</button>
+  </section>
+  <p id="message" role="status"></p>
+  <section id="dashboard" class="page"></section>
+  <section id="inventory" class="page" hidden>
+    <div class="tools"><input id="inventorySearch" placeholder="Search inventory"><button id="addFilament">Add spool</button></div>
+    <div id="inventoryList"></div>
+  </section>
+  <section id="history" class="page" hidden>
+    <div class="tools"><input id="historySearch" placeholder="Search prints"><button id="addPrint">Add print</button></div>
+    <div id="historyList"></div>
+  </section>
+  <section id="statistics" class="page" hidden></section>
+</main>
+<nav id="tabs" hidden>
+  <button data-page="dashboard">Dashboard</button><button data-page="inventory">Inventory</button>
+  <button data-page="history">History</button><button data-page="statistics">Statistics</button>
+</nav>
+
+<dialog id="spoolDialog">
+  <form id="spoolForm">
+    <h2>Add sealed spool</h2>
+    <label>Name<input name="name" required placeholder="PLA Matte Black"></label>
+    <label>Material<input name="material" required value="PLA"></label>
+    <label>Colour<input name="color" placeholder="Black"></label>
+    <label>Brand<input name="brand" placeholder="eSUN"></label>
+    <label>Net weight (g)<input name="weight" type="number" min="1" value="1000" required></label>
+    <div class="actions"><button type="button" data-close="spoolDialog">Cancel</button><button class="primary">Save</button></div>
+  </form>
+</dialog>
+<dialog id="rollDialog">
+  <form id="rollForm">
+    <h2 id="rollTitle">Spool</h2>
+    <p id="rollDescription"></p>
+    <label id="remainingField">Remaining plastic (g)<input name="remaining" type="number" min="0" step="0.01" required></label>
+    <div class="actions"><button type="button" data-close="rollDialog">Cancel</button><button class="primary">Save</button></div>
+  </form>
+</dialog>
+<dialog id="printDialog">
+  <form id="printForm">
+    <h2 id="printTitle">Print</h2>
+    <label>Project<input name="project" required></label>
+    <label>Date<input name="date" type="date" required></label>
+    <div id="printItems"></div><button type="button" id="moreItem">+ Filament</button>
+    <label>Notes<textarea name="notes" rows="2"></textarea></label>
+    <label><input name="failed" type="checkbox"> Failed print</label>
+    <div class="actions"><button type="button" data-close="printDialog">Cancel</button><button class="primary">Save</button></div>
+  </form>
+</dialog>
+<script src="app.js"></script></body></html>

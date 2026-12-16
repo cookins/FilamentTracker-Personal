@@ -1,0 +1,14 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.amessiah.filamenttracker'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.amessiah.filamenttracker'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '0.1.0'
+    }
+}

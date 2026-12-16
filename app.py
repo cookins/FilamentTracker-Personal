@@ -15,6 +15,8 @@ from core import (APP_DIR, DB_PATH, DRY_DAYS, SPOOL_TYPES, Store,
                   clean_url, detect_lang, guess_hex)
 import catalog
 import slicer
+from github_sync import Synchronizer
+import updater
 from importer import import_excel
 
 WEB_DIR = os.path.join(APP_DIR, "web")
@@ -90,6 +92,35 @@ class Api:
     def __init__(self):
         self._store = Store(DB_PATH)
         self._window = None
+        self._sync = Synchronizer(DB_PATH)
+        self._quit_for_update = None
+        self._update_error = ""
+
+    def github_sync_info(self):
+        return ok(self._sync.info())
+
+    def github_sync_configure(self, data):
+        try:
+            self._sync.configure(data.get("repo", ""), data.get("branch", ""),
+                                 data.get("token", ""))
+            return ok(self._sync.sync_once())
+        except Exception as exc:
+            self._sync.status = str(exc)
+            return err(exc)
+
+    def github_sync_now(self):
+        try:
+            result = self._sync.sync_once()
+            return ok(result)
+        except Exception as exc:
+            self._sync.status = str(exc)
+            return err(exc)
+
+    def github_sync_choose(self, source):
+        try:
+            return ok(self._sync.choose(source))
+        except Exception as exc:
+            return err(exc)
 
     # ---------- startup ----------
 
@@ -695,8 +726,9 @@ def main():
         warn_missing_runtime()
         return
     api = Api()
+    threading.Thread(target=api._sync.run, daemon=True, name="github-sync").start()
     window = webview.create_window(
-        "Filament Tracker Personal — Modified by Amessia",
+        "Filament Tracker Personal — Modified by Amessiah",
         os.path.join(WEB_DIR, "index.html"),
         js_api=api,
         width=1360,
@@ -722,6 +754,8 @@ def main():
             quitting = True
             window.destroy()
 
+        api._quit_for_update = quit_app
+
         def on_closing():
             if not quitting:
                 # The native close event is still in progress; hide after cancelling it.
@@ -740,6 +774,7 @@ def main():
         # On Windows pystray supports its own event loop on a worker thread.
         # This keeps the icon independent of pywebview's GUI event loop.
         threading.Thread(target=tray.run, daemon=True).start()
+        updater.check_in_background(api)
     debug = "--debug" in sys.argv
     icon = os.path.join(WEB_DIR, "icon.ico")
     try:

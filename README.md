@@ -2,13 +2,15 @@
 
 <img src="brand/benchy-navy-tile.png" width="96" alt="Filament Tracker">
 
-# Filament Tracker Personal — Modified by Amessia
+# Filament Tracker Personal — Modified by Amessiah
+
+**This fork adds private GitHub synchronization and an Android client for inventory and print history, removes the AMS and Help navigation items, and keeps Windows startup and tray support.** The Android client can view Dashboard, inventory, history and statistics, and edit spools, remaining weight and prints. The original app does not offer GitHub sync or Android editing.
 
 **Keep track of your 3D printing filament: how much is left on each spool, what
 you have in stock, and where every gram went.**
 
-A small desktop app for Windows. No account, no cloud, no telemetry — your data
-lives in a single SQLite file next to the executable.
+A Windows app with a local SQLite file beside the executable. GitHub sync is
+optional and uses a separate private repository that you configure yourself.
 
 [Español](README.es.md) · [Download](#download) · [Manual](#manual)
 
@@ -56,16 +58,19 @@ needs drying more often than PLA.
 - **Statistics.** Grams per month, most used filaments, split by material, hungriest
   projects and wasted material.
 - **Excel import.** Bring across an existing spreadsheet in one go.
-- **AMS tab.** Which spool is in which slot right now, external holder included.
+- **AMS data.** Existing slot records remain in the local database; this fork hides the AMS menu.
 - **Light and dark.** Dark by default, and either can follow Windows.
-- **Help inside the app.** The short version of this manual, a click away.
+- **Manual in this README.** This fork hides the Help menu.
 - **Six languages.** English, Spanish, French, German, Portuguese and Italian.
 
 ## Download
 
 **1.** Download the **Filament-Tracker-Personal-Windows** artifact from the
 [latest successful Windows build](../../actions/workflows/build-windows.yml),
-unzip it and keep `Filament Tracker Personal.exe` in a folder you can write to.
+open the successful run, scroll to **Artifacts**, download the ZIP, unzip it and
+keep `Filament Tracker Personal.exe` in a folder you can write to. Workflow files
+are build instructions: they do not contain the executable. Versioned Windows
+builds also appear under [Releases](../../releases) once published.
 
 **2.** Double-click it wherever you put it.
 
@@ -189,6 +194,9 @@ from it the tick disappears, because the roll is the window those grams are
 counted in and removing it would lose them.
 
 ### AMS
+
+**Legacy documentation:** this fork hides the AMS menu. Existing AMS records
+remain in the local database, but cannot be managed from this fork's navigation.
 
 <img src="docs/ams.png" alt="AMS">
 
@@ -523,16 +531,49 @@ there are, lets you force one and opens the folder.
 
 ### Your data
 
-Everything lives in `data/filaments.db`, a plain SQLite file. Nothing is sent
-anywhere. To back it up, copy that file. To inspect it, any SQLite browser will do.
+Everything starts in `data/filaments.db`, a plain SQLite file. If you enable
+private GitHub sync, inventory and print records are also copied to the selected
+private repository, including its Git history. To back up the local data, copy
+that file. To inspect it, any SQLite browser will do.
+
+### Private GitHub sync and Android
+
+The fork's Settings page has **Private GitHub sync**. Enter the owner/repository,
+the data branch `filament-tracker-data`, and a fine-grained GitHub token limited
+to that private repository with **Contents: Read and write**. The token is stored
+in Windows Credential Manager, and the Android app stores its token with Android
+Keystore. Do not put tokens in the public code repository. The repository name,
+branch and sync state stay in the local `data/` folder; credentials and inventory
+are never included in the Windows or Android build artifacts.
+
+The data goes into `tracker/snapshot.json` in the private branch, separate from
+the existing 3D printing notes on `main`. A PC change uploads within seconds while
+the app is running; each client checks GitHub again every hour. Android edits are
+saved on GitHub immediately. The PC applies remote changes on its next check and
+keeps a local backup before replacing any records. If the PC and phone changed
+the same data since the last sync, the PC reports a conflict instead of silently
+discarding either copy. In Settings, choose which copy to keep after reviewing
+both. GitHub file history also retains older snapshots.
+
+Only filaments, rolls, spare spools, print records and groups sync. Local app
+preferences, Bambu Studio cache, learned matches and AMS slots stay on the PC.
+When first connecting to an existing remote snapshot from a populated PC, the
+app requires an explicit choice of which copy to keep. The Android app needs the
+first Windows upload before it can connect.
+
+The Android APK is in the **Filament-Tracker-Personal-Android** artifact on a
+successful [Android build](../../actions/workflows/build-android.yml). Install
+the APK, enter the same repository, branch and a separately created token. The
+four tabs are Dashboard, Inventory, History and Statistics. Android can add a
+sealed spool, change the number of spare spools, open a spare, correct remaining
+weight, and create, edit or delete a print. A GitHub conflict rejects the phone's
+save; refresh the phone and try that edit again.
 
 ---
 
-### Help, and how it looks
+### Appearance
 
-**Help** carries the short version of this manual inside the app: the model in a
-paragraph, what each control on a card does, drying, weighing, Bambu Studio, the
-AMS tab and where the data lives.
+The Help menu is hidden in this fork; this README is the manual.
 
 **Settings → Appearance** switches between dark, light, or whatever Windows is set
 to, without restarting. Dark is the default.
@@ -570,6 +611,13 @@ default; enabling it creates and verifies a per-user Windows Run entry that
 starts the app hidden in the tray on sign-in.
 No administrator access is required. Disable the option before deleting or
 moving the executable, then enable it again at the new location.
+
+An installed Windows executable checks this fork's latest public GitHub Release
+on startup and every six hours. If a newer version is published, it verifies
+the executable's GitHub SHA-256 digest, backs up the SQLite database, replaces
+the executable and restarts hidden in the tray. The `data/` directory remains
+beside the executable, so your settings and sync configuration stay in place.
+Running from source does not replace itself.
 
 This fork's executable is named differently from the original. To use your
 existing spools and print history, close both apps, then copy the original

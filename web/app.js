@@ -2070,6 +2070,39 @@ function hide(sel) {
 
 /* ---------- events ---------- */
 function wire() {
+  const syncInfo = async () => {
+    const info = await call('github_sync_info');
+    if (failed(info)) return;
+    $('#syncRepo').value = info.repo;
+    $('#syncBranch').value = info.branch || 'filament-tracker-data';
+    $('#syncStatus').textContent = info.status;
+  };
+  syncInfo();
+  $('#syncSave').onclick = async () => {
+    const info = await call('github_sync_configure', {
+      repo: $('#syncRepo').value.trim(), branch: $('#syncBranch').value.trim(),
+      token: $('#syncToken').value.trim(),
+    });
+    $('#syncToken').value = '';
+    if (failed(info)) { syncInfo(); return; }
+    $('#syncStatus').textContent = info.status;
+    await reload();
+  };
+  $('#syncNow').onclick = async () => {
+    const info = await call('github_sync_now');
+    if (failed(info)) { syncInfo(); return; }
+    $('#syncStatus').textContent = info.status;
+    await reload();
+  };
+  for (const [id, source] of [['#syncKeepLocal', 'local'], ['#syncKeepRemote', 'remote']]) {
+    $(id).onclick = () => confirmDialog('Resolve sync conflict',
+      source === 'local' ? 'Replace the GitHub copy with this PC’s inventory and prints?'
+        : 'Replace this PC’s inventory and prints with the GitHub copy?',
+      async () => {
+        const info = await call('github_sync_choose', source);
+        if (!failed(info)) { $('#syncStatus').textContent = info.status; await reload(); }
+      });
+  }
   $$('.nav-item').forEach((b) => { b.onclick = () => setView(b.dataset.view); });
   $$('[data-goto]').forEach((b) => { b.onclick = () => setView(b.dataset.goto); });
   $('#alertMuted').onclick = unmuteAll;
@@ -2330,6 +2363,11 @@ async function boot() {
   checkSlices();
   S.sliceTimer = setInterval(checkSlices, 45000);
   window.addEventListener('focus', checkSlices);
+  window.addEventListener('focus', async () => {
+    await reload();
+    const info = await call('github_sync_info');
+    if (!failed(info)) $('#syncStatus').textContent = info.status;
+  });
 }
 
 if (window.pywebview && window.pywebview.api) boot();

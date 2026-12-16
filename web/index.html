@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Filament Tracker Personal — Modified by Amessia</title>
+<title>Filament Tracker Personal — Modified by Amessiah</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -32,10 +32,6 @@
         <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 11h18M8 7V4h8v3"/></svg>
         <span data-i18n="nav.inventory">Inventory</span>
       </button>
-      <button class="nav-item" data-view="ams">
-        <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 6v12M13 6v12"/></svg>
-        <span data-i18n="nav.ams">AMS</span>
-      </button>
       <button class="nav-item" data-view="history">
         <svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></svg>
         <span data-i18n="nav.history">History</span>
@@ -43,10 +39,6 @@
       <button class="nav-item" data-view="stats">
         <svg viewBox="0 0 24 24"><path d="M4 20V9M10 20V4M16 20v-7M22 20H2"/></svg>
         <span data-i18n="nav.stats">Statistics</span>
-      </button>
-      <button class="nav-item" data-view="help">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.3 2.4c-.6.2-.9.7-.9 1.3v.5"/><path d="M12 17h.01"/></svg>
-        <span data-i18n="nav.help">Help</span>
       </button>
       <button class="nav-item" data-view="settings">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 7.5 19l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3 13.6H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1.3z"/></svg>
@@ -318,7 +310,24 @@
             </label>
           </div>
           <div class="row-end"><button class="btn primary" id="saveSettings" data-i18n="set.save">Save</button></div>
-          <p class="muted">Modified by Amessia</p>
+          <p class="muted">Modified by Amessiah</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Private GitHub sync</h2></div>
+          <p class="muted dry-help">Inventory and prints only. Your local settings stay on this PC. Use a fine-grained token with Contents read and write access to the private data repository. The token stays in Windows Credential Manager.</p>
+          <div class="form-grid">
+            <label class="field"><span>Repository (owner/name)</span><input id="syncRepo" type="text" autocomplete="off" spellcheck="false"></label>
+            <label class="field"><span>Data branch</span><input id="syncBranch" type="text" autocomplete="off" spellcheck="false"></label>
+            <label class="field"><span>GitHub token</span><input id="syncToken" type="password" autocomplete="off" placeholder="Only needed on first setup or replacement"></label>
+          </div>
+          <p class="muted" id="syncStatus">Not configured</p>
+          <div class="row-end">
+            <button class="btn" id="syncSave">Connect</button>
+            <button class="btn" id="syncNow">Sync now</button>
+            <button class="btn ghost" id="syncKeepLocal">Resolve: keep PC data</button>
+            <button class="btn ghost" id="syncKeepRemote">Resolve: keep GitHub data</button>
+          </div>
         </div>
 
         <div class="card">
