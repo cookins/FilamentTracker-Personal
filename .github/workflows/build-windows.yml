@@ -24,7 +24,9 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Build
         shell: pwsh
-        run: ./build.ps1
+        run: |
+          ./build.ps1
+          Copy-Item -LiteralPath 'dist/Filament Tracker Personal.exe' -Destination 'dist/Filament-Tracker-Personal.exe'
       - uses: actions/upload-artifact@v4
         with:
           name: Filament-Tracker-Personal-Windows
@@ -37,7 +39,7 @@ jobs:
         shell: pwsh
         run: |
           $tag = "${{ github.ref_name }}"
-          $asset = "dist/Filament Tracker Personal.exe#Filament-Tracker-Personal.exe"
+          $asset = "dist/Filament-Tracker-Personal.exe"
           gh release view $tag --json tagName *> $null
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag $asset --clobber
