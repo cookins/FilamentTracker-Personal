@@ -65,12 +65,10 @@ needs drying more often than PLA.
 
 ## Download
 
-**1.** Download the **Filament-Tracker-Personal-Windows** artifact from the
-[latest successful Windows build](../../actions/workflows/build-windows.yml),
-open the successful run, scroll to **Artifacts**, download the ZIP, unzip it and
-keep `Filament Tracker Personal.exe` in a folder you can write to. Workflow files
-are build instructions: they do not contain the executable. Versioned Windows
-builds also appear under [Releases](../../releases) once published.
+**1.** Download `Filament-Tracker-Personal.exe` from the [latest release](../../releases/latest)
+and keep it in a folder you can write to. The workflow file is only a build
+instruction; the executable is attached to the release. Development builds are
+also available as ZIP artifacts from the [Windows build runs](../../actions/workflows/build-windows.yml).
 
 **2.** Double-click it wherever you put it.
 
