@@ -41,6 +41,7 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed `
     --icon "brand\icon-navy-tile.ico" `
     --add-data "web;web" `
     --add-data "catalog.json;." `
+    --collect-submodules "keyring.backends" `
     app.py
 $codigo = $LASTEXITCODE
 
