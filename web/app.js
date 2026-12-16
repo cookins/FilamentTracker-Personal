@@ -1391,6 +1391,8 @@ function renderSettings() {
   renderLearned();
   $('#setLow').value = S.settings.low_threshold_pct ?? 15;
   $('#setSpool').value = S.settings.default_spool_g ?? 1000;
+  $('#setCloseToTray').checked = S.settings.close_to_tray !== '0';
+  $('#setAutostart').checked = S.settings.autostart === '1';
   $('#dbPath').textContent = S.dbPath || '—';
 
   // materials actually in use first; the rest stays collapsed
@@ -2238,6 +2240,8 @@ function wire() {
       slicer_watch: $('#setSlicerWatch').checked ? '1' : '0',
       low_threshold_pct: Number($('#setLow').value) || 15,
       default_spool_g: Number($('#setSpool').value) || 1000,
+      close_to_tray: $('#setCloseToTray').checked ? '1' : '0',
+      autostart: $('#setAutostart').checked ? '1' : '0',
     });
     if (failed(r)) return;
     await reload();

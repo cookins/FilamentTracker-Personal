@@ -4,7 +4,9 @@ A desktop window (pywebview) with an HTML interface and a local SQLite database.
 """
 
 import os
+import subprocess
 import sys
+import threading
 import traceback
 
 import webview
@@ -16,6 +18,49 @@ import slicer
 from importer import import_excel
 
 WEB_DIR = os.path.join(APP_DIR, "web")
+RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
+RUN_NAME = "Filament Tracker Personal"
+
+
+def startup_command():
+    """Use the actual executable; source checkouts use pythonw to avoid a console."""
+    if getattr(sys, "frozen", False):
+        args = [sys.executable]
+    else:
+        pythonw = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
+        args = [pythonw if os.path.exists(pythonw) else sys.executable,
+                os.path.abspath(__file__)]
+    return subprocess.list2cmdline([*args, "--minimized"])
+
+
+def autostart_enabled():
+    if sys.platform != "win32":
+        return False
+    import winreg
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as key:
+            value, _ = winreg.QueryValueEx(key, RUN_NAME)
+            return value == startup_command()
+    except FileNotFoundError:
+        return False
+
+
+def set_autostart(enabled):
+    if sys.platform != "win32":
+        raise OSError("Windows autostart is only available on Windows")
+    import winreg
+    if enabled:
+        with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, RUN_KEY, 0,
+                                winreg.KEY_SET_VALUE) as key:
+            winreg.SetValueEx(key, RUN_NAME, 0, winreg.REG_SZ, startup_command())
+    else:
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0,
+                                winreg.KEY_QUERY_VALUE | winreg.KEY_SET_VALUE) as key:
+                # Our dedicated Run value can point at the old location if moved.
+                winreg.DeleteValue(key, RUN_NAME)
+        except FileNotFoundError:
+            pass
 
 # pywebview 6 replaced the OPEN_DIALOG/SAVE_DIALOG constants with a FileDialog enum
 _FD = getattr(webview, "FileDialog", None)
@@ -56,7 +101,7 @@ class Api:
                     "projects": s.projects(),
                     "groups": s.groups(),
                     "stats": s.stats(),
-                    "settings": s.get_settings(),
+                    "settings": {**s.get_settings(), "autostart": "1" if autostart_enabled() else "0"},
                     "dry_days": s.dry_days(),
                     "materials": sorted(DRY_DAYS),
                     "spool_tare": s.spool_tare(),
@@ -87,7 +132,7 @@ class Api:
                     "projects": s.projects(),
                     "groups": s.groups(),
                     "stats": s.stats(),
-                    "settings": s.get_settings(),
+                    "settings": {**s.get_settings(), "autostart": "1" if autostart_enabled() else "0"},
                     "dry_days": s.dry_days(),
                     "materials": sorted(DRY_DAYS),
                     "spool_tare": s.spool_tare(),
@@ -477,6 +522,9 @@ class Api:
 
     def save_settings(self, data):
         try:
+            data = dict(data)
+            if "autostart" in data:
+                set_autostart(data.pop("autostart") == "1")
             self._store.set_settings(data)
             return ok()
         except Exception as e:
@@ -653,8 +701,41 @@ def main():
         height=880,
         min_size=(1020, 660),
         background_color="#0f1116",
+        hidden="--minimized" in sys.argv and sys.platform == "win32",
     )
     api._window = window
+    tray = None
+    if sys.platform == "win32":
+        import pystray
+        from PIL import Image
+
+        quitting = False
+
+        def show_window(icon=None, item=None):
+            window.show()
+            window.restore()
+
+        def quit_app(icon=None, item=None):
+            nonlocal quitting
+            quitting = True
+            window.destroy()
+
+        def on_closing():
+            if not quitting and api._store.get_settings().get("close_to_tray", "1") != "0":
+                # The native close event is still in progress; hide after cancelling it.
+                worker = threading.Thread(target=window.hide, daemon=True)
+                worker.start()
+                return False
+
+        window.events.closing += on_closing
+        tray = pystray.Icon(
+            RUN_NAME, Image.open(os.path.join(WEB_DIR, "icon.ico")),
+            "Filament Tracker", pystray.Menu(
+                pystray.MenuItem("Open", show_window, default=True),
+                pystray.MenuItem("Exit", quit_app),
+            ),
+        )
+        tray.run_detached()
     debug = "--debug" in sys.argv
     icon = os.path.join(WEB_DIR, "icon.ico")
     try:
@@ -662,6 +743,9 @@ def main():
     except TypeError:
         # older pywebview backends do not accept icon=
         webview.start(debug=debug)
+    finally:
+        if tray:
+            tray.stop()
 
 
 if __name__ == "__main__":

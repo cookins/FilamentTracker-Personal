@@ -63,8 +63,9 @@ needs drying more often than PLA.
 
 ## Download
 
-**1.** Download **`FilamentTracker.exe`** from the
-[latest release](../../releases/latest).
+**1.** Download the **Filament-Tracker-Personal-Windows** artifact from the
+[latest successful Windows build](../../actions/workflows/build-windows.yml),
+unzip it and keep `Filament Tracker Personal.exe` in a folder you can write to.
 
 **2.** Double-click it wherever you put it.
 
@@ -543,14 +544,14 @@ to, without restarting. Dark is the default.
 ### Running from source
 
 ```bash
-git clone https://github.com/xserggio/FilamentTracker.git
+git clone https://github.com/cookins/FilamentTracker-Personal.git
 cd FilamentTracker
 py -m pip install -r requirements.txt
 py app.py
 ```
 
-Python 3.10+ and the two dependencies in `requirements.txt` (`pywebview` and
-`openpyxl`).
+Python 3.10+ and the dependencies in `requirements.txt` (`pywebview`,
+`openpyxl`, `pystray`, `Pillow`).
 
 ### Building the executable
 
@@ -559,7 +560,22 @@ py -m pip install pyinstaller
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-Leaves `dist/Filament Tracker.exe` with the icon from `brand/`.
+Leaves `dist/Filament Tracker Personal.exe` with the icon from `brand/`.
+
+### Windows tray and startup (personal fork)
+
+In Settings → Preferences, enable **Close to tray** (on by default) to make
+the X hide the app. Use the tray icon's **Open** and **Exit** menu items to
+restore the window and quit. **Start with Windows** is off by default; enabling
+it creates a per-user Windows Run entry that starts the app hidden in the tray.
+No administrator access is required. Disable the option before deleting or
+moving the executable, then enable it again at the new location.
+
+This fork's executable is named differently from the original. To use your
+existing spools and print history, close both apps, then copy the original
+`data` folder beside `Filament Tracker Personal.exe`. Keep a backup of the
+original folder. Do not run both applications against the same database at
+the same time.
 
 `core.py` deliberately separates read-only resources (`web/`, which PyInstaller
 extracts to a temporary folder) from data that must survive (the database, always

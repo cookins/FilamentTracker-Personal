@@ -8,13 +8,13 @@
 # compilacion fallida y dejaba en su sitio el exe de la version anterior.
 Set-Location $PSScriptRoot
 
-$Exe = "dist\Filament Tracker.exe"
+$Exe = "dist\Filament Tracker Personal.exe"
 $antes = if (Test-Path $Exe) { (Get-Item $Exe).LastWriteTimeUtc } else { [datetime]::MinValue }
 
 # Solo el ejecutable compilado, por nombre de proceso. Filtrar por titulo de
 # ventana alcanzaba a cualquier programa que tuviera "Filament Tracker" en el
 # suyo -- un navegador con el repo abierto, sin ir mas lejos.
-$vivos = Get-Process -Name "Filament Tracker" -EA SilentlyContinue
+$vivos = Get-Process -Name "Filament Tracker Personal" -EA SilentlyContinue
 if ($vivos) {
     Write-Host "Cerrando $($vivos.Count) instancia(s) abiertas..." -ForegroundColor DarkGray
     $vivos | Stop-Process -Force
@@ -37,7 +37,7 @@ if (Test-Path $Exe) {
 }
 
 py -m PyInstaller --noconfirm --clean --onefile --windowed `
-    --name "Filament Tracker" `
+    --name "Filament Tracker Personal" `
     --icon "brand\icon-navy-tile.ico" `
     --add-data "web;web" `
     --add-data "catalog.json;." `
