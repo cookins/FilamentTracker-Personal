@@ -154,7 +154,8 @@ public class MainActivity extends Activity {
                 try {
                     if (!repo.matches("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+") ||
                             !branch.matches("[A-Za-z0-9_.-]+")) throw new IllegalArgumentException("Check repository and branch");
-                    if (secret.trim().isEmpty() && prefs.getString("token", "").isEmpty())
+                    if (secret.trim().isEmpty() && (prefs.getString("token", "").isEmpty() ||
+                            !repo.equals(prefs.getString("repo", ""))))
                         throw new IllegalArgumentException("Enter a GitHub token");
                     if (!secret.trim().isEmpty()) storeToken(secret.trim());
                     prefs.edit().putString("repo", repo).putString("branch", branch).apply();

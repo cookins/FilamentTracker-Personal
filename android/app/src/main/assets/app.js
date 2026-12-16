@@ -145,7 +145,8 @@ function openPrint(x){state.print=x?.p.id||null;const form=$('printForm');form.r
 function trackerReply(text){
   const r=JSON.parse(text);
   if(r.kind==='error'){state.pending=null;message(r.error||'GitHub request failed');return;}
-  if(r.kind==='configured'){config.ready=true;$('setup').hidden=true;$('tabs').hidden=false;$('token').value='';Tracker.fetch();return;}
+  if(r.kind==='configured'){config.ready=true;config.repo=$('repo').value.trim();config.branch=$('branch').value.trim();
+    $('setup').hidden=true;$('tabs').hidden=false;$('token').value='';Tracker.fetch();return;}
   if(r.kind==='loaded'){
     if(r.snapshot?.schema!==1||!r.snapshot.tables){message('Unsupported snapshot');return;}
     state.data=r.snapshot;state.sha=r.sha;state.pending=null;render();message('Synced with GitHub');return;
@@ -159,6 +160,7 @@ window.trackerReply=trackerReply;
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>page(b.dataset.page));page('dashboard');
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=() => $(b.dataset.close).close());
 $('refresh').onclick=()=>{if(!state.pending){message('Refreshing…');Tracker.fetch();}};
+$('connection').onclick=()=>{$('setup').hidden=!$('setup').hidden;};
 $('inventorySearch').oninput=renderInventory;$('historySearch').oninput=renderHistory;
 $('addFilament').onclick=()=>$('spoolDialog').showModal();
 $('spoolForm').onsubmit=(event)=>{event.preventDefault();const f=event.target.elements;
